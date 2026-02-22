@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VID SWITCH - 4K Streaming</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #090d16;
+  --surface: #111827;
+  --surface2: #1a2233;
+  --surface3: #0f1724;
+  --accent: #00b4d8;
+  --accent2: #0077ff;
+  --gold: #f4b942;
+  --text: #f0f4ff;
+  --muted: #8899aa;
+  --danger: #e14455;
+  --green: #00e676;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;}
+
+#intro-screen {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+#intro-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0,180,216,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 30% at 30% 70%, rgba(0,119,255,0.08) 0%, transparent 60%);
+  opacity: 0;
+  animation: introGlow 3.5s ease 0.5s forwards;
+}
+@keyframes introGlow {
+  0%   { opacity: 0; }
+  40%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+#intro-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.15) 2px,rgba(0,0,0,0.15) 4px);
+  pointer-events: none;
+  opacity: 0.4;
+}
+.intro-bg-lines { position: absolute; inset: 0; overflow: hidden; }
+.intro-line { position: absolute; height: 1px; background: linear-gradient(90deg, transparent, rgba(0,180,216,0.4), transparent); width: 100%; opacity: 0; }
+.intro-line:nth-child(1) { top: 30%; animation: introLineSweep 2.8s ease 0.8s forwards; }
+.intro-line:nth-child(2) { top: 50%; animation: introLineSweep 2.8s ease 1.0s forwards; width: 60%; left: 20%; }
+.intro-line:nth-child(3) { top: 70%; animation: introLineSweep 2.8s ease 1.2s forwards; }
+@keyframes introLineSweep {
+  0%   { opacity: 0; transform: scaleX(0); }
+  20%  { opacity: 1; }
+  60%  { opacity: 0.6; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1.2); }
+}
+.intro-brackets { position: absolute; inset: 0; pointer-events: none; }
+.intro-bracket { position: absolute; width: 60px; height: 60px; opacity: 0; animation: bracketFade 2.5s ease 1s forwards; }
+.intro-bracket.tl { top: 18%; left: 12%; border-top: 2px solid rgba(0,180,216,0.6); border-left: 2px solid rgba(0,180,216,0.6); }
+.intro-bracket.tr { top: 18%; right: 12%; border-top: 2px solid rgba(0,180,216,0.6); border-right: 2px solid rgba(0,180,216,0.6); }
+.intro-bracket.bl { bottom: 18%; left: 12%; border-bottom: 2px solid rgba(0,180,216,0.6); border-left: 2px solid rgba(0,180,216,0.6); }
+.intro-bracket.br { bottom: 18%; right: 12%; border-bottom: 2px solid rgba(0,180,216,0.6); border-right: 2px solid rgba(0,180,216,0.6); }
+@keyframes bracketFade {
+  0%   { opacity: 0; transform: scale(1.3); }
+  20%  { opacity: 1; transform: scale(1); }
+  70%  { opacity: 0.8; }
+  100% { opacity: 0; }
+}
+.intro-logo-wrap { position: relative; text-align: center; z-index: 2; }
+.intro-4k-badge { display: inline-block; font-family: 'Bebas Neue', sans-serif; font-size: 11px; letter-spacing: 4px; color: rgba(0,180,216,0.9); border: 1px solid rgba(0,180,216,0.5); padding: 4px 14px; border-radius: 3px; margin-bottom: 18px; opacity: 0; transform: translateY(10px); animation: introFadeUp 0.8s ease 1.2s forwards; background: rgba(0,180,216,0.06); }
+.intro-vid { display: block; font-family: 'Bebas Neue', sans-serif; font-size: clamp(80px, 14vw, 160px); line-height: 0.85; color: #fff; letter-spacing: 12px; opacity: 0; clip-path: inset(0 100% 0 0); animation: introSlideReveal 1s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards; text-shadow: 0 0 40px rgba(255,255,255,0.15), 0 0 80px rgba(0,180,216,0.08); }
+.intro-switch { display: block; font-family: 'Bebas Neue', sans-serif; font-size: clamp(80px, 14vw, 160px); line-height: 0.85; color: var(--accent); letter-spacing: 12px; opacity: 0; clip-path: inset(0 0 0 100%); animation: introSlideRevealR 1s cubic-bezier(0.16, 1, 0.3, 1) 0.7s forwards; text-shadow: 0 0 60px rgba(0,180,216,0.4), 0 0 120px rgba(0,180,216,0.2); }
+@keyframes introSlideReveal { 0% { opacity: 1; clip-path: inset(0 100% 0 0); } 100% { opacity: 1; clip-path: inset(0 0% 0 0); } }
+@keyframes introSlideRevealR { 0% { opacity: 1; clip-path: inset(0 0 0 100%); } 100% { opacity: 1; clip-path: inset(0 0 0 0%); } }
+.intro-tagline { display: block; font-size: 13px; font-weight: 500; letter-spacing: 3px; color: rgba(255,255,255,0.4); margin-top: 22px; text-transform: uppercase; opacity: 0; transform: translateY(8px); animation: introFadeUp 0.7s ease 1.6s forwards; }
+@keyframes introFadeUp { to { opacity: 1; transform: translateY(0); } }
+.intro-flash-line { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 0; height: 2px; background: linear-gradient(90deg, transparent, #fff, var(--accent), #fff, transparent); animation: introFlash 0.6s ease 0.35s forwards; z-index: 3; }
+@keyframes introFlash { 0% { width: 0; opacity: 1; } 60% { width: 80vw; opacity: 0.8; } 100% { width: 100vw; opacity: 0; } }
+.intro-sparks { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.spark { position: absolute; top: 50%; left: 50%; width: 3px; height: 3px; border-radius: 50%; background: var(--accent); opacity: 0; }
+.intro-skip { position: absolute; bottom: 36px; right: 40px; font-size: 12px; color: rgba(255,255,255,0.25); letter-spacing: 1.5px; text-transform: uppercase; opacity: 0; animation: introFadeUp 0.5s ease 2s forwards; pointer-events: none; }
+#intro-screen.outro { animation: introOutro 0.7s cubic-bezier(0.4,0,1,1) forwards; }
+@keyframes introOutro { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.04); pointer-events: none; } }
+.intro-progress { position: absolute; bottom: 0; left: 0; height: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); animation: introProgress 3.8s linear 0.2s forwards; box-shadow: 0 0 10px rgba(0,180,216,0.6); }
+@keyframes introProgress { from { width: 0; } to { width: 100%; } }
+
+.page{display:none;min-height:100vh;}
+.page.active{display:block;}
+#page-login{display:flex;align-items:stretch;min-height:100vh;}
+.login-bg{flex:1;position:relative;overflow:hidden;display:none;}
+@media(min-width:900px){.login-bg{display:block;}}
+.login-bg video{width:100%;height:100%;object-fit:cover;opacity:0.4;}
+.login-bg-overlay{position:absolute;inset:0;background:linear-gradient(to right,transparent,var(--bg));}
+.login-bg-text{position:absolute;bottom:60px;left:50px;max-width:420px;}
+.login-bg-text h2{font-family:'Bebas Neue',sans-serif;font-size:56px;line-height:1;margin-bottom:12px;color:#fff;}
+.login-bg-text p{color:var(--muted);font-size:16px;line-height:1.6;}
+.login-panel{width:100%;max-width:480px;padding:60px 50px;display:flex;flex-direction:column;justify-content:center;background:var(--bg);position:relative;z-index:2;}
+.login-logo{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--accent);letter-spacing:3px;margin-bottom:48px;display:block;}
+.login-logo span{color:#fff;}
+.btn-login{width:100%;padding:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:8px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .3s;margin-top:8px;letter-spacing:.5px;}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,180,216,.45);}
+.guest-link{text-align:center;margin-top:18px;font-size:14px;color:var(--muted);}
+.site-header{display:flex;align-items:center;justify-content:space-between;padding:16px 50px;position:fixed;top:0;width:100%;z-index:5000;background:rgba(9,13,22,0.95);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06);transition:background .3s;}
+.site-header.transparent{background:linear-gradient(to bottom,rgba(9,13,22,.9),transparent);border-bottom:none;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--accent);letter-spacing:3px;cursor:pointer;}
+.logo span{color:#fff;}
+.header-nav{display:flex;gap:22px;}
+.header-nav a{color:rgba(255,255,255,.7);text-decoration:none;font-size:14px;font-weight:500;transition:color .3s;cursor:pointer;}
+.header-nav a:hover{color:#fff;}
+.header-nav a.active{color:var(--accent);}
+.header-right{display:flex;align-items:center;gap:12px;}
+.search-wrap{position:relative;display:flex;align-items:center;}
+.search-toggle{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.8);cursor:pointer;padding:8px 14px;border-radius:22px;transition:all .3s;display:flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;}
+.search-toggle:hover{background:rgba(0,180,216,.15);border-color:var(--accent);color:#fff;}
+.search-bar{position:absolute;right:0;top:50%;transform:translateY(-50%);width:0;overflow:hidden;transition:width .4s cubic-bezier(.4,0,.2,1);z-index:1000;}
+.search-bar.open{width:320px;}
+.search-bar-inner{display:flex;align-items:center;background:var(--surface2);border:1.5px solid var(--accent);border-radius:26px;overflow:hidden;padding:0 6px 0 18px;}
+.search-bar-inner input{width:100%;padding:10px 8px;background:transparent;border:none;color:#fff;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;}
+.search-bar-inner input::placeholder{color:rgba(255,255,255,.35);}
+.search-clear{background:none;border:none;color:var(--muted);cursor:pointer;padding:6px;border-radius:50%;transition:all .2s;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.search-clear:hover{color:#fff;background:rgba(255,255,255,.1);}
+.search-results{position:absolute;top:calc(100% + 10px);right:0;width:400px;background:var(--surface);border:1px solid rgba(0,180,216,.25);border-radius:16px;overflow:hidden;display:none;z-index:9999;box-shadow:0 24px 70px rgba(0,0,0,.85);animation:dropIn .2s ease;}
+@keyframes dropIn{from{opacity:0;transform:translateY(-10px);}to{opacity:1;transform:translateY(0);}}
+.search-results.visible{display:block;}
+.sr-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;border-bottom:1px solid rgba(255,255,255,.06);}
+.sr-label{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px;}
+.sr-count{font-size:11px;color:var(--muted);}
+.sr-genre-chips{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;border-bottom:1px solid rgba(255,255,255,.04);}
+.sr-genre-chips::-webkit-scrollbar{display:none;}
+.sr-chip{padding:4px 12px;background:var(--surface2);border:1px solid rgba(255,255,255,.08);border-radius:20px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;transition:all .2s;flex-shrink:0;}
+.sr-chip:hover,.sr-chip.active{background:rgba(0,180,216,.15);border-color:var(--accent);color:var(--accent);}
+.sr-list{max-height:380px;overflow-y:auto;}
+.sr-list::-webkit-scrollbar{width:4px;}
+.sr-list::-webkit-scrollbar-thumb{background:rgba(0,180,216,.3);border-radius:4px;}
+.search-item{display:flex;gap:13px;align-items:center;padding:11px 16px;cursor:pointer;transition:background .18s;border-bottom:1px solid rgba(255,255,255,.04);}
+.search-item:last-child{border-bottom:none;}
+.search-item:hover{background:rgba(0,180,216,.08);}
+.si-thumb{width:72px;height:46px;border-radius:7px;object-fit:cover;background:var(--surface2);flex-shrink:0;border:1px solid rgba(255,255,255,.06);}
+.si-info{flex:1;min-width:0;}
+.si-title{font-size:13px;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.si-meta{font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center;}
+.si-rating{color:var(--gold);font-weight:700;}
+.si-genre{background:rgba(0,180,216,.12);color:var(--accent);padding:1px 7px;border-radius:4px;font-size:10px;font-weight:700;}
+.si-play{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;opacity:0;transition:opacity .2s;}
+.search-item:hover .si-play{opacity:1;}
+.sr-empty{padding:32px 16px;text-align:center;}
+.sr-empty .sr-empty-icon{font-size:36px;margin-bottom:10px;opacity:.5;}
+.sr-empty p{color:var(--muted);font-size:13px;}
+.sr-empty strong{color:var(--text);}
+.sr-footer{padding:10px 16px;border-top:1px solid rgba(255,255,255,.06);text-align:center;}
+.sr-footer-btn{background:none;border:none;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:color .2s;}
+.sr-footer-btn:hover{color:#fff;}
+.search-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:4999;display:none;backdrop-filter:blur(2px);}
+.search-overlay.active{display:block;}
+.search-page{position:fixed;inset:0;background:var(--bg);z-index:8000;display:none;flex-direction:column;overflow:hidden;}
+.search-page.open{display:flex;}
+.search-page-header{display:flex;align-items:center;gap:16px;padding:20px 40px;border-bottom:1px solid rgba(255,255,255,.07);}
+.search-page-bar{flex:1;display:flex;align-items:center;background:var(--surface2);border:1.5px solid var(--accent);border-radius:30px;padding:0 8px 0 22px;}
+.search-page-bar input{flex:1;background:none;border:none;color:#fff;font-size:17px;font-family:'DM Sans',sans-serif;outline:none;padding:13px 8px;}
+.search-page-bar input::placeholder{color:rgba(255,255,255,.3);}
+.search-page-close{background:var(--surface2);border:1px solid rgba(255,255,255,.1);color:var(--muted);width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;transition:all .3s;flex-shrink:0;}
+.search-page-close:hover{background:rgba(255,255,255,.12);color:#fff;}
+.search-page-body{flex:1;overflow-y:auto;padding:30px 40px;}
+.trending-chips h4{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;}
+.trending-chips-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px;}
+.trending-chip{padding:7px 16px;background:var(--surface2);border:1px solid rgba(255,255,255,.08);border-radius:22px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;}
+.trending-chip:hover{border-color:var(--accent);color:var(--accent);}
+.sp-results-label{font-size:13px;color:var(--muted);margin-bottom:18px;}
+.sp-results-label strong{color:#fff;}
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+.sp-card{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:10px;overflow:hidden;cursor:pointer;transition:all .3s;}
+.sp-card:hover{transform:translateY(-4px);border-color:rgba(0,180,216,.4);box-shadow:0 12px 30px rgba(0,0,0,.5);}
+.sp-thumb{position:relative;height:130px;}
+.sp-thumb img{width:100%;height:100%;object-fit:cover;}
+.sp-thumb::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.8),transparent 50%);}
+.sp-badge{position:absolute;top:7px;right:7px;background:rgba(0,0,0,.8);border:1px solid var(--accent);color:var(--accent);padding:2px 7px;border-radius:3px;font-size:9px;font-weight:700;z-index:2;}
+.sp-play-overlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;opacity:0;transition:opacity .2s;z-index:3;}
+.sp-card:hover .sp-play-overlay{opacity:1;}
+.sp-info{padding:11px 13px;}
+.sp-title{font-size:13px;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sp-meta{font-size:11px;color:var(--muted);display:flex;gap:8px;align-items:center;}
+.sp-meta .rt{color:var(--gold);}
+.user-btn{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:6px 14px;cursor:pointer;font-size:13px;font-weight:500;transition:all .3s;}
+.user-btn:hover{border-color:var(--accent);}
+.user-avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
+.hero{height:88vh;position:relative;display:flex;align-items:center;padding:0 55px;margin-top:62px;overflow:hidden;}
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(to right,rgba(9,13,22,.97) 38%,rgba(9,13,22,.55) 70%,rgba(9,13,22,.2));z-index:1;}
+.hero-content{max-width:570px;position:relative;z-index:2;}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--accent),var(--accent2));padding:4px 13px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:1.2px;margin-bottom:14px;}
+.hero-content h1{font-family:'Bebas Neue',sans-serif;font-size:84px;line-height:.9;margin-bottom:16px;text-shadow:0 4px 24px rgba(0,0,0,.6);}
+.hero-meta{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.hero-meta span{font-size:13px;color:rgba(255,255,255,.75);display:flex;align-items:center;gap:4px;}
+.qchip{background:rgba(0,180,216,.15);border:1px solid rgba(0,180,216,.5);color:var(--accent);padding:2px 10px;border-radius:4px;font-size:11px;font-weight:700;}
+.hero-desc{font-size:15px;line-height:1.75;color:rgba(255,255,255,.65);margin-bottom:28px;}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap;}
+.mute-btn{position:absolute;bottom:28px;right:28px;z-index:2;background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.25);color:#fff;width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .3s;}
+.mute-btn:hover{border-color:var(--accent);background:rgba(0,0,0,.8);}
+.btn{padding:12px 26px;border-radius:6px;border:none;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;transition:all .3s;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,180,216,.4);}
+.btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);}
+.btn-ghost:hover{background:rgba(255,255,255,.18);}
+.btn-outline{background:transparent;color:var(--accent);border:1px solid var(--accent);}
+.btn-outline:hover{background:rgba(0,180,216,.1);}
+.cats{display:flex;gap:9px;padding:0 55px 18px;overflow-x:auto;}
+.cats::-webkit-scrollbar{display:none;}
+.cat-pill{padding:7px 18px;background:var(--surface);border:1px solid rgba(255,255,255,.07);border-radius:22px;white-space:nowrap;cursor:pointer;font-size:13px;font-weight:500;transition:all .3s;}
+.cat-pill:hover,.cat-pill.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.content-sec{padding:28px 55px;}
+.sec-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.sec-title{font-size:19px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.view-all{color:var(--accent);text-decoration:none;font-size:13px;font-weight:600;transition:color .3s;cursor:pointer;}
+.view-all:hover{color:#fff;}
+.movies-row{display:flex;gap:11px;overflow-x:auto;padding-bottom:10px;scroll-behavior:smooth;}
+.movies-row::-webkit-scrollbar{height:3px;}
+.movies-row::-webkit-scrollbar-thumb{background:var(--accent);border-radius:10px;}
+.movie-card{min-width:255px;height:148px;border-radius:10px;cursor:pointer;transition:transform .3s,box-shadow .3s;position:relative;overflow:hidden;background-size:cover;background-position:center;flex-shrink:0;}
+.movie-card.large{min-width:300px;height:170px;}
+.movie-card:hover{transform:scale(1.04);box-shadow:0 12px 35px rgba(0,180,216,.28);}
+.movie-card::before{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9) 0%,transparent 55%);z-index:1;}
+.movie-card:hover .play-icon{opacity:1;}
+.play-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:42px;opacity:0;transition:opacity .3s;z-index:3;text-shadow:0 0 20px rgba(0,180,216,.7);}
+.qbadge{position:absolute;top:7px;right:7px;background:rgba(0,0,0,.8);border:1px solid var(--accent);color:var(--accent);padding:2px 7px;border-radius:3px;font-size:9px;font-weight:700;z-index:2;}
+.movie-info{padding:10px 12px;position:absolute;bottom:0;width:100%;z-index:2;}
+.movie-title{font-size:13px;font-weight:700;margin-bottom:3px;}
+.movie-meta{font-size:10px;color:#aaa;display:flex;gap:7px;}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:9000;align-items:center;justify-content:center;}
+.modal.active{display:flex;}
+.modal-content{background:var(--surface);border-radius:14px;width:90%;max-width:920px;max-height:92vh;overflow-y:auto;border:1px solid rgba(255,255,255,.07);}
+.modal-vid-wrap{width:100%;height:430px;background:#000;position:relative;}
+.modal-vid{width:100%;height:100%;object-fit:cover;}
+.close-modal{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.7);border:none;color:#fff;width:38px;height:38px;border-radius:50%;font-size:19px;cursor:pointer;z-index:10;display:flex;align-items:center;justify-content:center;transition:all .3s;}
+.close-modal:hover{background:var(--danger);}
+.modal-body{padding:32px;}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:38px;margin-bottom:10px;}
+.modal-meta-row{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:14px;}
+.modal-genres{margin-bottom:14px;}
+.genre-tag{display:inline-block;background:rgba(0,180,216,.1);border:1px solid rgba(0,180,216,.3);padding:3px 11px;border-radius:12px;font-size:11px;margin-right:7px;margin-bottom:5px;color:var(--accent);}
+.modal-desc{color:rgba(255,255,255,.65);line-height:1.8;margin-bottom:22px;font-size:14px;}
+.inner-page{padding-top:72px;}
+.page-hero{padding:55px 55px 45px;background:linear-gradient(135deg,var(--surface) 0%,var(--bg) 100%);border-bottom:1px solid rgba(255,255,255,.05);margin-bottom:45px;}
+.page-hero h1{font-family:'Bebas Neue',sans-serif;font-size:60px;margin-bottom:10px;}
+.page-hero p{color:var(--muted);font-size:17px;max-width:600px;}
+.page-content{padding:0 55px 60px;}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-bottom:40px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.info-card{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:26px;transition:all .3s;}
+.info-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,180,216,.12);}
+.info-card .icon{font-size:30px;margin-bottom:13px;}
+.info-card h3{font-size:16px;font-weight:700;margin-bottom:7px;}
+.info-card p{color:var(--muted);font-size:13px;line-height:1.6;}
+.info-card.highlight{border-color:rgba(0,180,216,.4);background:linear-gradient(135deg,rgba(0,180,216,.08),var(--surface));}
+.faq-wrap{margin-bottom:40px;}
+.faq-wrap h2{font-family:'Bebas Neue',sans-serif;font-size:36px;margin-bottom:20px;}
+.faq-item{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:10px;margin-bottom:8px;overflow:hidden;}
+.faq-q{padding:17px 20px;font-size:14px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:color .3s;}
+.faq-q:hover{color:var(--accent);}
+.faq-arrow{transition:transform .3s;font-size:12px;}
+.faq-item.open .faq-arrow{transform:rotate(180deg);}
+.faq-a{padding:0 20px;color:var(--muted);font-size:13px;line-height:1.75;max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s;}
+.faq-item.open .faq-a{max-height:200px;padding:0 20px 16px;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:11px;color:var(--muted);margin-bottom:7px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px 16px;background:var(--surface2);border:1px solid rgba(255,255,255,.08);border-radius:8px;color:#fff;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .3s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent);}
+.form-group textarea{resize:vertical;min-height:95px;}
+.form-row{display:flex;gap:14px;}
+.form-row .form-group{flex:1;}
+.contact-methods{display:flex;flex-direction:column;gap:10px;}
+.contact-method{display:flex;align-items:center;gap:14px;padding:15px;background:var(--surface2);border-radius:10px;cursor:pointer;transition:all .3s;border:1px solid rgba(255,255,255,.05);}
+.contact-method:hover{border-color:var(--accent);background:rgba(0,180,216,.06);}
+.contact-method .cm-icon{font-size:20px;width:40px;text-align:center;}
+.contact-method h4{font-size:14px;font-weight:600;margin-bottom:2px;}
+.contact-method p{font-size:12px;color:var(--muted);}
+.team-card{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:14px;overflow:hidden;transition:all .3s;}
+.team-card:hover{transform:translateY(-4px);border-color:var(--accent);}
+.team-avatar{height:120px;display:flex;align-items:center;justify-content:center;font-size:48px;background:linear-gradient(135deg,var(--surface2),var(--surface3));}
+.team-info{padding:18px;}
+.team-info h3{font-size:15px;font-weight:700;margin-bottom:4px;}
+.team-info p{font-size:12px;color:var(--accent);margin-bottom:8px;}
+.team-info small{font-size:12px;color:var(--muted);line-height:1.5;}
+.blog-card{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:12px;overflow:hidden;transition:all .3s;}
+.blog-card:hover{transform:translateY(-3px);border-color:rgba(0,180,216,.3);}
+.blog-thumb{height:140px;background:linear-gradient(135deg,var(--surface2),var(--surface3));display:flex;align-items:center;justify-content:center;font-size:48px;}
+.blog-body{padding:18px;}
+.blog-tag{display:inline-block;background:rgba(0,180,216,.15);color:var(--accent);padding:3px 10px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:.8px;margin-bottom:10px;}
+.blog-body h3{font-size:15px;font-weight:700;margin-bottom:8px;line-height:1.4;}
+.blog-body p{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px;}
+.blog-meta{font-size:11px;color:var(--muted);}
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:40px;}
+.price-card{background:var(--surface);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:30px;text-align:center;transition:all .3s;position:relative;}
+.price-card.featured{border-color:var(--accent);background:linear-gradient(135deg,rgba(0,180,216,.1),var(--surface));}
+.price-card.featured::before{content:'MOST POPULAR';position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--accent),var(--accent2));padding:4px 16px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:1px;}
+.price-card h3{font-size:18px;font-weight:700;margin-bottom:10px;}
+.price-amount{font-family:'Bebas Neue',sans-serif;font-size:52px;color:var(--accent);line-height:1;}
+.price-period{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.price-features{list-style:none;margin-bottom:25px;text-align:left;}
+.price-features li{padding:7px 0;font-size:13px;color:rgba(255,255,255,.75);border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:8px;}
+.price-features li:last-child{border-bottom:none;}
+.price-features li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;}
+.device-card{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:24px;text-align:center;transition:all .3s;}
+.device-card:hover{border-color:var(--accent);transform:translateY(-3px);}
+.device-icon{font-size:42px;margin-bottom:14px;}
+.device-card h3{font-size:15px;font-weight:700;margin-bottom:7px;}
+.device-card p{font-size:12px;color:var(--muted);line-height:1.6;}
+.device-badge{display:inline-block;margin-top:10px;background:rgba(0,180,216,.1);border:1px solid rgba(0,180,216,.3);color:var(--accent);padding:3px 10px;border-radius:4px;font-size:10px;font-weight:700;}
+.legal-content{max-width:800px;}
+.legal-content h2{font-size:20px;font-weight:700;margin:30px 0 12px;color:var(--accent);}
+.legal-content h2:first-child{margin-top:0;}
+.legal-content p{color:rgba(255,255,255,.7);font-size:14px;line-height:1.85;margin-bottom:14px;}
+.legal-updated{display:inline-block;background:rgba(244,185,66,.1);border:1px solid rgba(244,185,66,.3);color:var(--gold);padding:5px 14px;border-radius:5px;font-size:12px;margin-bottom:28px;}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:36px;}
+.stat-card{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:22px;text-align:center;}
+.stat-card .num{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--accent);line-height:1;}
+.stat-card p{font-size:13px;color:var(--muted);margin-top:5px;}
+.press-logos{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:36px;}
+.press-logo{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:16px 28px;font-size:15px;font-weight:700;color:var(--muted);letter-spacing:1px;}
+.settings-layout{display:grid;grid-template-columns:220px 1fr;gap:24px;}
+.settings-nav{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:12px;height:fit-content;}
+.settings-nav-item{padding:11px 14px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;transition:all .3s;display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.7);}
+.settings-nav-item:hover,.settings-nav-item.active{background:rgba(0,180,216,.1);color:var(--accent);}
+.settings-panel{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:28px;}
+.settings-panel h2{font-size:18px;font-weight:700;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.06);}
+.job-card{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:20px 24px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;transition:all .3s;cursor:pointer;}
+.job-card:hover{border-color:var(--accent);background:rgba(0,180,216,.05);}
+.job-info h3{font-size:15px;font-weight:700;margin-bottom:4px;}
+.job-info p{font-size:12px;color:var(--muted);}
+.job-tags{display:flex;gap:6px;}
+.job-tag{background:rgba(0,180,216,.1);border:1px solid rgba(0,180,216,.25);color:var(--accent);padding:3px 10px;border-radius:4px;font-size:11px;font-weight:600;}
+.job-tag.remote{background:rgba(0,230,118,.1);border-color:rgba(0,230,118,.25);color:var(--green);}
+.sports-hero{background:linear-gradient(135deg,rgba(0,119,255,.15),rgba(0,180,216,.1));border:1px solid rgba(0,180,216,.2);border-radius:16px;padding:30px;margin-bottom:30px;display:flex;justify-content:space-between;align-items:center;}
+.sports-hero h2{font-family:'Bebas Neue',sans-serif;font-size:42px;margin-bottom:6px;}
+.live-badge{display:inline-flex;align-items:center;gap:6px;background:#e14455;padding:4px 12px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:10px;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+footer{background:var(--surface);border-top:1px solid rgba(255,255,255,.05);margin-top:60px;}
+.footer-main{padding:55px 55px 40px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:40px;}
+.footer-brand .flogo{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--accent);letter-spacing:2px;display:block;margin-bottom:14px;}
+.footer-brand .flogo span{color:#fff;}
+.footer-brand p{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:18px;}
+.footer-socials{display:flex;gap:9px;}
+.social-icon{width:36px;height:36px;background:rgba(255,255,255,.07);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;transition:all .3s;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.08);}
+.social-icon:hover{background:var(--accent);border-color:var(--accent);transform:translateY(-2px);}
+.footer-col h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);margin-bottom:16px;}
+.footer-col ul{list-style:none;}
+.footer-col ul li{margin-bottom:9px;}
+.footer-col ul li a{color:var(--muted);text-decoration:none;font-size:13px;transition:color .3s;cursor:pointer;}
+.footer-col ul li a:hover{color:#fff;}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.05);padding:18px 55px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.footer-bottom p{color:var(--muted);font-size:12px;}
+.footer-badges{display:flex;gap:7px;}
+.fbadge{padding:3px 9px;background:rgba(255,255,255,.05);border-radius:4px;font-size:10px;color:var(--muted);border:1px solid rgba(255,255,255,.07);}
+.toast{position:fixed;bottom:28px;right:28px;z-index:99999;background:var(--surface2);border:1px solid var(--accent);padding:13px 18px;border-radius:10px;display:flex;align-items:center;gap:10px;font-size:13px;box-shadow:0 8px 28px rgba(0,0,0,.6);transform:translateY(100px);opacity:0;transition:all .4s cubic-bezier(.34,1.56,.64,1);}
+.toast.show{transform:translateY(0);opacity:1;}
+@media(max-width:900px){
+  .site-header{padding:14px 20px;}
+  .header-nav{display:none;}
+  .hero{padding:0 22px;height:76vh;}
+  .hero-content h1{font-size:54px;}
+  .content-sec{padding:22px 20px;}
+  .cats{padding:0 20px 14px;}
+  .footer-main{grid-template-columns:1fr 1fr;padding:35px 22px;}
+  .grid-2,.settings-layout{grid-template-columns:1fr;}
+  .pricing-grid{grid-template-columns:1fr;}
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .page-content{padding:0 22px 50px;}
+  .page-hero{padding:40px 22px 35px;}
+  .login-panel{padding:40px 28px;}
+  .search-bar.open{width:240px;}
+  .search-results{width:320px;}
+  .search-page-header{padding:16px 20px;}
+  .search-page-body{padding:20px;}
+  .sp-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
+}
+</style>
+</head>
+<body>
+
+<!-- CINEMATIC INTRO SCREEN -->
+<div id="intro-screen" onclick="skipIntro()">
+  <div class="intro-flash-line"></div>
+  <div class="intro-bg-lines">
+    <div class="intro-line"></div>
+    <div class="intro-line"></div>
+    <div class="intro-line"></div>
+  </div>
+  <div class="intro-brackets">
+    <div class="intro-bracket tl"></div>
+    <div class="intro-bracket tr"></div>
+    <div class="intro-bracket bl"></div>
+    <div class="intro-bracket br"></div>
+  </div>
+  <div class="intro-sparks" id="introSparks"></div>
+  <div class="intro-logo-wrap">
+    <div class="intro-4k-badge">STREAMING IN 4K · HDR ·BY AYUSH DAREKAR</div>
+    <span class="intro-vid">VID</span>
+    <span class="intro-switch">SWITCH</span>
+    <span class="intro-tagline"> Infinite Stories,BY AYUSH DAREKAR.</span>
+  </div>
+  <div class="intro-progress"></div>
+  <div class="intro-skip">Click anywhere to skip</div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div class="page active" id="page-login" style="display:flex;">
+  <div class="login-bg">
+    <video autoplay muted loop playsinline>
+      <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+    </video>
+    <div class="login-bg-overlay"></div>
+    <div class="login-bg-text">
+      <h2>UNLIMITED STREAMING IN 4K</h2>
+      <p>Watch thousands of movies, shows, and live events — anytime, anywhere, on any device.</p>
+    </div>
+  </div>
+  <div class="login-panel">
+    <span class="login-logo">VID <span>SWITCH</span></span>
+    <button class="btn-login" onclick="enterApp('Guest')">Continue as Guest</button>
+    <div class="guest-link" style="margin-top:14px;">Premium streaming • 4K HDR • 120M+ subscribers</div>
+  </div>
+</div>
+
+<!-- SEARCH OVERLAY -->
+<div class="search-overlay" id="searchOverlay" onclick="closeSearch()"></div>
+
+<!-- FULL-SCREEN SEARCH PAGE -->
+<div class="search-page" id="searchPage">
+  <div class="search-page-header">
+    <div class="search-page-bar">
+      <span style="font-size:17px;opacity:.5;margin-right:4px;">🔍</span>
+      <input type="text" id="spInput" placeholder="Search movies, genres, actors…" oninput="doFullSearch()">
+      <button class="search-clear" onclick="clearFullSearch()" id="spClearBtn" style="display:none;">✕</button>
+    </div>
+    <button class="search-page-close" onclick="closeSearchPage()">✕</button>
+  </div>
+  <div class="search-page-body" id="spBody"></div>
+</div>
+
+<!-- SHARED HEADER -->
+<header class="site-header" id="site-header" style="display:none;">
+  <div class="logo" onclick="nav('home')">VID <span>SWITCH</span></div>
+  <nav class="header-nav">
+    <a onclick="nav('home')" id="nav-home" class="active">Home</a>
+    <a onclick="nav('movies')">Movies</a>
+    <a onclick="nav('tvshows')">TV Shows</a>
+    <a onclick="nav('live')">Live TV</a>
+    <a onclick="nav('sports')">Sports</a>
+  </nav>
+  <div class="header-right">
+    <div class="search-wrap" id="searchWrap">
+      <div class="search-bar" id="searchBar">
+        <div class="search-bar-inner">
+          <input type="text" id="searchInput" placeholder="Search movies, shows, genres…" oninput="doSearch()" autocomplete="off">
+          <button class="search-clear" onclick="clearSearch()">✕</button>
+        </div>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+      <button class="search-toggle" onclick="toggleSearch()">🔍 Search</button>
+    </div>
+    <div class="user-btn" id="userBtn">
+      <div class="user-avatar" id="userAvatar">G</div>
+      <span id="userName">Guest</span>
+    </div>
+  </div>
+</header>
+
+<!-- HOME PAGE -->
+<div class="page" id="page-home">
+  <section class="hero">
+    <video class="hero-video" id="heroVid" autoplay muted loop playsinline>
+      <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+    </video>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badge">✦ PRIME ORIGINAL</div>
+      <h1>Big Buck<br>Bunny</h1>
+      <div class="hero-meta">
+        <span>⭐ 8.5</span><span>2024</span><span>1h 45m</span>
+        <span class="qchip">4K UHD</span>
+      </div>
+      <p class="hero-desc">Experience the epic adventure of Big Buck Bunny in stunning 4K quality. A gentle rabbit faces his biggest challenge yet — action, comedy, and heart in one spectacular film.</p>
+      <div class="hero-btns">
+        <button class="btn btn-primary" onclick="openModal(ALL_MOVIES[0])">▶ Play Now</button>
+        <button class="btn btn-ghost">+ Watchlist</button>
+        <button class="btn btn-ghost" onclick="openSearchPage()">🔍 Search Movies</button>
+      </div>
+    </div>
+    <button class="mute-btn" id="muteBtn" onclick="toggleMute()">🔇</button>
+  </section>
+
+  <div class="cats" id="catRow">
+    <div class="cat-pill active" onclick="filterCat(this,'all')">All</div>
+    <div class="cat-pill" onclick="filterCat(this,'action')">Action</div>
+    <div class="cat-pill" onclick="filterCat(this,'animation')">Animation</div>
+    <div class="cat-pill" onclick="filterCat(this,'comedy')">Comedy</div>
+    <div class="cat-pill" onclick="filterCat(this,'drama')">Drama</div>
+    <div class="cat-pill" onclick="filterCat(this,'thriller')">Thriller</div>
+    <div class="cat-pill" onclick="filterCat(this,'sci-fi')">Sci-Fi</div>
+    <div class="cat-pill" onclick="filterCat(this,'family')">Family</div>
+  </div>
+
+  <section class="content-sec">
+    <div class="sec-header"><h2 class="sec-title">🔥 Trending Now</h2><a class="view-all" onclick="openSearchPage()">View All →</a></div>
+    <div class="movies-row" id="row-trending"></div>
+  </section>
+  <section class="content-sec">
+    <div class="sec-header"><h2 class="sec-title">🎬 Popular Movies</h2><a class="view-all" onclick="openSearchPage()">View All →</a></div>
+    <div class="movies-row" id="row-popular"></div>
+  </section>
+  <section class="content-sec">
+    <div class="sec-header"><h2 class="sec-title">🎨 Animated Classics</h2><a class="view-all">View All →</a></div>
+    <div class="movies-row" id="row-animated"></div>
+  </section>
+  <section class="content-sec">
+    <div class="sec-header"><h2 class="sec-title">⭐ Top Rated</h2><a class="view-all">View All →</a></div>
+    <div class="movies-row" id="row-toprated"></div>
+  </section>
+  <section class="content-sec">
+    <div class="sec-header"><h2 class="sec-title">💥 Action & Adventure</h2><a class="view-all">View All →</a></div>
+    <div class="movies-row" id="row-action"></div>
+  </section>
+  <section class="content-sec">
+    <div class="sec-header"><h2 class="sec-title">👨‍👩‍👧‍👦 Family Entertainment</h2><a class="view-all">View All →</a></div>
+    <div class="movies-row" id="row-family"></div>
+  </section>
+
+  <footer id="footer-home">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <span class="flogo">VID <span>SWITCH</span></span>
+        <p>The ultimate 4K streaming destination. Watch your favourite movies, TV shows, and live events from anywhere in the world.</p>
+        <div class="footer-socials">
+          <a class="social-icon">𝕏</a><a class="social-icon">f</a>
+          <a class="social-icon">in</a><a class="social-icon">▶</a>
+        </div>
+      </div>
+      <div class="footer-col"><h4>Company</h4><ul>
+        <li><a onclick="nav('about')">About Us</a></li>
+        <li><a onclick="nav('careers')">Careers</a></li>
+        <li><a onclick="nav('press')">Press Room</a></li>
+        <li><a onclick="nav('blog')">Blog</a></li>
+        <li><a onclick="nav('investors')">Investors</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Content</h4><ul>
+        <li><a onclick="nav('movies')">Movies</a></li>
+        <li><a onclick="nav('tvshows')">TV Shows</a></li>
+        <li><a onclick="nav('live')">Live TV</a></li>
+        <li><a onclick="nav('sports')">Sports</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Support</h4><ul>
+        <li><a onclick="nav('help')">Help Center</a></li>
+        <li><a onclick="nav('support')">Contact Support</a></li>
+        <li><a onclick="nav('account')">Account Settings</a></li>
+        <li><a onclick="nav('billing')">Billing &amp; Plans</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Legal</h4><ul>
+        <li><a onclick="nav('privacy')">Privacy Policy</a></li>
+        <li><a onclick="nav('terms')">Terms of Use</a></li>
+        <li><a onclick="nav('cookies')">Cookie Policy</a></li>
+        <li><a onclick="nav('dmca')">DMCA</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 VID SWITCH Inc. All rights reserved.</p>
+      <div class="footer-badges">
+        <span class="fbadge">4K UHD</span><span class="fbadge">HDR10+</span>
+        <span class="fbadge">Dolby Vision</span><span class="fbadge">Atmos</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- MOVIES PAGE -->
+<div class="page" id="page-movies">
+  <div class="inner-page">
+    <div class="page-hero">
+      <h1>🎬 Movies</h1>
+      <p>Thousands of movies in stunning 4K UHD. New releases every week.</p>
+      <div style="display:flex;align-items:center;gap:0;max-width:500px;margin-top:22px;">
+        <div style="flex:1;display:flex;align-items:center;background:var(--surface2);border:1.5px solid rgba(0,180,216,.5);border-right:none;border-radius:8px 0 0 8px;padding:0 16px;">
+          <span style="margin-right:10px;font-size:16px;opacity:.6;">🔍</span>
+          <input type="text" id="moviesSearchInput" placeholder="Search movies by title, genre, year…" style="flex:1;background:none;border:none;color:#fff;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;padding:13px 0;" oninput="filterMoviesGrid()">
+        </div>
+        <button class="btn btn-primary" style="border-radius:0 8px 8px 0;height:50px;" onclick="filterMoviesGrid()">Search</button>
+      </div>
+    </div>
+    <div class="cats" style="padding-left:55px;padding-right:55px;" id="movieGenreFilter">
+      <div class="cat-pill active" onclick="setMovieGenre(this,'all')">All Genres</div>
+      <div class="cat-pill" onclick="setMovieGenre(this,'action')">Action</div>
+      <div class="cat-pill" onclick="setMovieGenre(this,'comedy')">Comedy</div>
+      <div class="cat-pill" onclick="setMovieGenre(this,'drama')">Drama</div>
+      <div class="cat-pill" onclick="setMovieGenre(this,'sci-fi')">Sci-Fi</div>
+      <div class="cat-pill" onclick="setMovieGenre(this,'animation')">Animation</div>
+      <div class="cat-pill" onclick="setMovieGenre(this,'thriller')">Thriller</div>
+      <div class="cat-pill" onclick="setMovieGenre(this,'family')">Family</div>
+    </div>
+    <div class="page-content">
+      <div class="sec-header"><h2 class="sec-title">New Releases</h2></div>
+      <div class="movies-row" id="row-movies-new" style="margin-bottom:30px;"></div>
+      <div class="sec-header" style="margin-bottom:18px;">
+        <h2 class="sec-title">All Movies</h2>
+        <span id="moviesCount" style="font-size:13px;color:var(--muted);"></span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;" id="grid-all-movies"></div>
+      <div id="noMoviesMsg" style="display:none;text-align:center;padding:60px 0;color:var(--muted);">
+        <div style="font-size:48px;margin-bottom:14px;">🎬</div>
+        <p style="font-size:16px;margin-bottom:8px;">No movies found</p>
+        <p style="font-size:13px;">Try a different search term or genre</p>
+      </div>
+    </div>
+  </div>
+  <div id="footer-movies"></div>
+</div>
+
+<!-- TV SHOWS -->
+<div class="page" id="page-tvshows">
+  <div class="inner-page">
+    <div class="page-hero"><h1>📺 TV Shows</h1><p>Binge-worthy series from around the world, all in 4K HDR.</p></div>
+    <div class="page-content"><div class="grid-3" id="tv-cards"></div></div>
+  </div>
+  <div id="footer-tvshows"></div>
+</div>
+
+<!-- LIVE TV -->
+<div class="page" id="page-live">
+  <div class="inner-page">
+    <div class="page-hero"><h1>📡 Live TV</h1><p>Over 500+ live channels streaming 24/7 in HD and 4K.</p></div>
+    <div class="page-content"><div class="grid-3" id="live-cards"></div></div>
+  </div>
+  <div id="footer-live"></div>
+</div>
+
+<!-- SPORTS -->
+<div class="page" id="page-sports">
+  <div class="inner-page">
+    <div class="page-hero"><h1>🏆 Sports</h1><p>Live sports coverage from every major league and tournament on the planet.</p></div>
+    <div class="page-content">
+      <div class="sports-hero">
+        <div>
+          <div class="live-badge"><span class="live-dot"></span> LIVE NOW</div>
+          <h2>Champions League</h2>
+          <p style="color:var(--muted);font-size:14px;">Manchester City vs Real Madrid · 78' · 2 – 1</p>
+        </div>
+        <button class="btn btn-primary">▶ Watch Live</button>
+      </div>
+      <div class="grid-3" id="sport-cards"></div>
+    </div>
+  </div>
+  <div id="footer-sports"></div>
+</div>
+
+<!-- ABOUT -->
+<div class="page" id="page-about">
+  <div class="inner-page">
+    <div class="page-hero"><h1>About VID SWITCH</h1><p>We're on a mission to make premium 4K entertainment accessible to everyone, everywhere.</p></div>
+    <div class="page-content">
+      <div class="grid-2" style="margin-bottom:40px;">
+        <div>
+          <h2 style="font-family:'Bebas Neue';font-size:38px;margin-bottom:14px;">Our Story</h2>
+          <p style="color:var(--muted);line-height:1.85;font-size:14px;">Founded in 2019, VID SWITCH started with a simple belief: everyone deserves access to the world's best entertainment in the highest possible quality.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="stat-card" style="text-align:left;padding:22px;"><div class="num">120M+</div><p>Global Subscribers</p></div>
+          <div class="stat-card" style="text-align:left;padding:22px;"><div class="num">190+</div><p>Countries &amp; Territories</p></div>
+          <div class="stat-card" style="text-align:left;padding:22px;"><div class="num">50K+</div><p>Hours of Content</p></div>
+        </div>
+      </div>
+      <h2 style="font-family:'Bebas Neue';font-size:36px;margin-bottom:20px;">Leadership Team</h2>
+      <div class="grid-3">
+        <div class="team-card"><div class="team-avatar">👨‍💼</div><div class="team-info"><h3>Alex Rivera</h3><p>Chief Executive Officer</p><small>20+ years in media and technology.</small></div></div>
+        <div class="team-card"><div class="team-avatar">👩‍💻</div><div class="team-info"><h3>Priya Sharma</h3><p>Chief Technology Officer</p><small>Built streaming infrastructure serving 300M+ users.</small></div></div>
+        <div class="team-card"><div class="team-avatar">🎬</div><div class="team-info"><h3>Jordan Lee</h3><p>Chief Content Officer</p><small>Award-winning producer with credits at HBO and A24.</small></div></div>
+      </div>
+    </div>
+  </div>
+  <div id="footer-about"></div>
+</div>
+
+<!-- CAREERS -->
+<div class="page" id="page-careers">
+  <div class="inner-page">
+    <div class="page-hero"><h1>Join Our Team</h1><p>Help us shape the future of streaming.</p></div>
+    <div class="page-content">
+      <h2 style="font-family:'Bebas Neue';font-size:36px;margin-bottom:20px;">Open Positions</h2>
+      <div class="job-card"><div class="job-info"><h3>Senior Software Engineer — Streaming</h3><p>Engineering · San Francisco / Remote</p></div><div class="job-tags"><span class="job-tag remote">Remote</span><span class="job-tag">Full-time</span></div></div>
+      <div class="job-card"><div class="job-info"><h3>Product Manager — Mobile</h3><p>Product · London / Remote</p></div><div class="job-tags"><span class="job-tag remote">Remote</span><span class="job-tag">Full-time</span></div></div>
+      <div class="job-card"><div class="job-info"><h3>Data Scientist — Recommendations</h3><p>Data &amp; AI · Remote</p></div><div class="job-tags"><span class="job-tag remote">Remote</span><span class="job-tag">Full-time</span></div></div>
+    </div>
+  </div>
+  <div id="footer-careers"></div>
+</div>
+
+<!-- PRESS -->
+<div class="page" id="page-press">
+  <div class="inner-page">
+    <div class="page-hero"><h1>Press Room</h1><p>The latest news and media resources from VID SWITCH.</p></div>
+    <div class="page-content">
+      <div class="press-logos">
+        <div class="press-logo">WIRED</div><div class="press-logo">TechCrunch</div>
+        <div class="press-logo">THE VERGE</div><div class="press-logo">Forbes</div>
+        <div class="press-logo">Bloomberg</div><div class="press-logo">Variety</div>
+      </div>
+      <div class="grid-3">
+        <div class="info-card"><div style="font-size:11px;color:var(--accent);font-weight:700;margin-bottom:8px;">FEB 2026</div><h3>VID SWITCH Reaches 120 Million Subscribers</h3><p>Platform surpasses major milestone.</p></div>
+        <div class="info-card"><div style="font-size:11px;color:var(--accent);font-weight:700;margin-bottom:8px;">JAN 2026</div><h3>Partnership with Major Hollywood Studios</h3><p>Exclusive streaming rights for 500+ blockbusters.</p></div>
+        <div class="info-card"><div style="font-size:11px;color:var(--accent);font-weight:700;margin-bottom:8px;">DEC 2025</div><h3>Launch of VID SWITCH Sports Tier</h3><p>Live sports in 4K with Dolby Atmos audio.</p></div>
+      </div>
+    </div>
+  </div>
+  <div id="footer-press"></div>
+</div>
+
+<!-- BLOG -->
+<div class="page" id="page-blog">
+  <div class="inner-page">
+    <div class="page-hero"><h1>VID SWITCH Blog</h1><p>Stories, insights, and announcements from the world of streaming.</p></div>
+    <div class="page-content"><div class="grid-3" id="blog-cards"></div></div>
+  </div>
+  <div id="footer-blog"></div>
+</div>
+
+<!-- INVESTORS -->
+<div class="page" id="page-investors">
+  <div class="inner-page">
+    <div class="page-hero"><h1>Investor Relations</h1><p>Financial information for VID SWITCH shareholders.</p></div>
+    <div class="page-content">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="num">$4.2B</div><p>Annual Revenue (2025)</p></div>
+        <div class="stat-card"><div class="num">120M</div><p>Paid Subscribers</p></div>
+        <div class="stat-card"><div class="num">+28%</div><p>YoY Revenue Growth</p></div>
+        <div class="stat-card"><div class="num">$38</div><p>Average Revenue Per User</p></div>
+      </div>
+    </div>
+  </div>
+  <div id="footer-investors"></div>
+</div>
+
+<!-- HELP -->
+<div class="page" id="page-help">
+  <div class="inner-page">
+    <div class="page-hero"><h1>Help Center</h1><p>Find answers fast.</p></div>
+    <div class="page-content">
+      <div class="grid-3" style="margin-bottom:40px;">
+        <div class="info-card"><div class="icon">🚀</div><h3>Getting Started</h3><p>New to VID SWITCH? Set up your account and start streaming in minutes.</p></div>
+        <div class="info-card"><div class="icon">📱</div><h3>Supported Devices</h3><p>Smart TVs, phones, tablets, browsers, and gaming consoles.</p></div>
+        <div class="info-card"><div class="icon">💳</div><h3>Billing &amp; Payments</h3><p>Manage subscriptions and update payment methods.</p></div>
+      </div>
+      <div class="faq-wrap">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How many screens can I watch on at once? <span class="faq-arrow">▾</span></div><div class="faq-a">Basic (1 screen), Standard (2 screens), Premium (4 screens simultaneously).</div></div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How do I cancel my subscription? <span class="faq-arrow">▾</span></div><div class="faq-a">Go to Account Settings → Subscription → Cancel Plan. No cancellation fees apply.</div></div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">What internet speed do I need for 4K streaming? <span class="faq-arrow">▾</span></div><div class="faq-a">We recommend 25 Mbps minimum for 4K UHD. For Dolby Vision, 35 Mbps or higher is optimal.</div></div>
+      </div>
+    </div>
+  </div>
+  <div id="footer-help"></div>
+</div>
+
+<!-- SUPPORT -->
+<div class="page" id="page-support">
+  <div class="inner-page">
+    <div class="page-hero"><h1>Contact Support</h1><p>Our team is here 24/7. Average response: under 2 minutes.</p></div>
+    <div class="page-content">
+      <div class="grid-2">
+        <div class="info-card highlight">
+          <h3 style="font-size:20px;margin-bottom:6px;">🎧 Submit a Ticket</h3>
+          <p style="margin-bottom:20px;">Describe your issue and we'll respond within 2 hours.</p>
+          <div class="form-group"><label>Your Name</label><input type="text" placeholder="Jane Smith"></div>
+          <div class="form-group"><label>Email Address</label><input type="email" placeholder="you@example.com"></div>
+          <div class="form-group"><label>Describe Your Issue</label><textarea placeholder="Please describe the issue in detail…"></textarea></div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="showToast('✅','Ticket submitted!')">Send Request</button>
+        </div>
+        <div class="info-card">
+          <h3 style="margin-bottom:14px;">📞 Other Ways to Reach Us</h3>
+          <div class="contact-methods">
+            <div class="contact-method"><span class="cm-icon">💬</span><div><h4>Live Chat</h4><p>Under 2 minutes average wait</p></div></div>
+            <div class="contact-method"><span class="cm-icon">📞</span><div><h4>Phone</h4><p>1-800-VID-SWITCH · 6AM–10PM</p></div></div>
+            <div class="contact-method"><span class="cm-icon">📧</span><div><h4>Email</h4><p>support@vidswitch.com</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="footer-support"></div>
+</div>
+
+<!-- ACCOUNT -->
+<div class="page" id="page-account">
+  <div class="inner-page">
+    <div class="page-hero"><h1>Account Settings</h1><p>Manage your profile and preferences.</p></div>
+    <div class="page-content">
+      <div class="settings-layout">
+        <div class="settings-nav">
+          <div class="settings-nav-item active">👤 Profile</div>
+          <div class="settings-nav-item">🔒 Security</div>
+          <div class="settings-nav-item">🔔 Notifications</div>
+          <div class="settings-nav-item" onclick="nav('billing')">💳 Billing</div>
+          <div class="settings-nav-item" style="color:var(--danger);" onclick="signOut()">🚪 Sign Out</div>
+        </div>
+        <div class="settings-panel">
+          <h2>Profile Settings</h2>
+          <div class="form-row">
+            <div class="form-group"><label>First Name</label><input type="text" placeholder="Jane"></div>
+            <div class="form-group"><label>Last Name</label><input type="text" placeholder="Smith"></div>
+          </div>
+          <div class="form-group"><label>Email Address</label><input type="email" placeholder="you@example.com"></div>
+          <button class="btn btn-primary" onclick="showToast('✅','Profile updated!')">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="footer-account"></div>
+</div>
+
+<!-- BILLING -->
+<div class="page" id="page-billing">
+  <div class="inner-page">
+    <div class="page-hero"><h1>Billing &amp; Plans</h1><p>Choose the plan that works best for you. Cancel anytime.</p></div>
+    <div class="page-content">
+      <div class="pricing-grid">
+        <div class="price-card"><h3>Basic</h3><div class="price-amount">$8</div><div class="price-period">/ month</div><ul class="price-features"><li>Full HD 1080p</li><li>1 screen at a time</li><li>Unlimited movies &amp; TV</li></ul><button class="btn btn-outline" style="width:100%;justify-content:center;">Choose Basic</button></div>
+        <div class="price-card featured"><h3>Standard</h3><div class="price-amount">$14</div><div class="price-period">/ month</div><ul class="price-features"><li>4K UHD + HDR10+</li><li>2 screens simultaneously</li><li>30 downloads / month</li></ul><button class="btn btn-primary" style="width:100%;justify-content:center;">Choose Standard</button></div>
+        <div class="price-card"><h3>Premium</h3><div class="price-amount">$20</div><div class="price-period">/ month</div><ul class="price-features"><li>4K UHD + Dolby Vision</li><li>4 screens simultaneously</li><li>Unlimited downloads</li></ul><button class="btn btn-outline" style="width:100%;justify-content:center;">Choose Premium</button></div>
+      </div>
+    </div>
+  </div>
+  <div id="footer-billing"></div>
+</div>
+
+<!-- DEVICES -->
+<div class="page" id="page-devices">
+  <div class="inner-page">
+    <div class="page-hero"><h1>Device Support</h1><p>VID SWITCH works on virtually every screen you own.</p></div>
+    <div class="page-content">
+      <div class="grid-3">
+        <div class="device-card"><div class="device-icon">📺</div><h3>Smart TVs</h3><p>Samsung, LG, Sony and more.</p><div class="device-badge">4K HDR Supported</div></div>
+        <div class="device-card"><div class="device-icon">📱</div><h3>Smartphones</h3><p>iOS 14+ and Android 8+ supported.</p><div class="device-badge">Offline Downloads</div></div>
+        <div class="device-card"><div class="device-icon">💻</div><h3>Web Browser</h3><p>Chrome, Firefox, Safari, Edge.</p><div class="device-badge">1080p Max</div></div>
+        <div class="device-card"><div class="device-icon">🎮</div><h3>Gaming Consoles</h3><p>PlayStation 4/5, Xbox One/Series X.</p><div class="device-badge">4K HDR Supported</div></div>
+        <div class="device-card"><div class="device-icon">📡</div><h3>Streaming Sticks</h3><p>Fire TV, Chromecast, Roku, Apple TV.</p><div class="device-badge">Dolby Vision</div></div>
+        <div class="device-card"><div class="device-icon">🖥️</div><h3>Desktop App</h3><p>Windows 10+ and macOS 11+.</p><div class="device-badge">Offline Downloads</div></div>
+      </div>
+    </div>
+  </div>
+  <div id="footer-devices"></div>
+</div>
+
+<!-- LEGAL -->
+<div class="page" id="page-privacy"><div class="inner-page"><div class="page-hero"><h1>Privacy Policy</h1></div><div class="page-content"><div class="legal-content"><div class="legal-updated">Effective Date: February 1, 2026</div><h2>1. Information We Collect</h2><p>VID SWITCH collects information you provide directly, such as your name, email address, payment information, and account credentials.</p><h2>2. How We Use Your Information</h2><p>To provide and improve our streaming service, personalise recommendations, process payments, and detect fraud.</p><h2>3. Contact Us</h2><p>privacy@vidswitch.com</p></div></div></div><div id="footer-privacy"></div></div>
+<div class="page" id="page-terms"><div class="inner-page"><div class="page-hero"><h1>Terms of Use</h1></div><div class="page-content"><div class="legal-content"><div class="legal-updated">Last Updated: January 15, 2026</div><h2>1. Acceptance of Terms</h2><p>By accessing or using VID SWITCH, you agree to be bound by these Terms of Use.</p><h2>2. Subscription and Billing</h2><p>Subscriptions renew automatically unless cancelled 24 hours before renewal.</p></div></div></div><div id="footer-terms"></div></div>
+<div class="page" id="page-cookies"><div class="inner-page"><div class="page-hero"><h1>Cookie Policy</h1></div><div class="page-content"><div class="legal-content"><h2>What Are Cookies?</h2><p>Small text files stored on your device to remember preferences and keep you logged in.</p></div></div></div><div id="footer-cookies"></div></div>
+<div class="page" id="page-dmca"><div class="inner-page"><div class="page-hero"><h1>DMCA Policy</h1></div><div class="page-content"><div class="legal-content"><h2>Copyright Infringement Notification</h2><p>Submit DMCA notices to: copyright@vidswitch.com</p></div></div></div><div id="footer-dmca"></div></div>
+<div class="page" id="page-accessibility"><div class="inner-page"><div class="page-hero"><h1>Accessibility</h1></div><div class="page-content"><div class="grid-3"><div class="info-card"><div class="icon">📝</div><h3>Closed Captions</h3><p>Available in multiple languages with customisable styling.</p></div><div class="info-card"><div class="icon">🔊</div><h3>Audio Descriptions</h3><p>Available for most original content.</p></div><div class="info-card"><div class="icon">⌨️</div><h3>Keyboard Navigation</h3><p>Full keyboard support across web and desktop apps.</p></div></div></div></div><div id="footer-accessibility"></div></div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <button class="close-modal" onclick="closeModal()">×</button>
+    <div class="modal-vid-wrap">
+      <video class="modal-vid" id="modalVid" controls autoplay>
+        <source src="" type="video/mp4">
+      </video>
+    </div>
+    <div class="modal-body">
+      <h2 class="modal-title" id="mTitle"></h2>
+      <div class="modal-meta-row" id="mMeta"></div>
+      <div class="modal-genres" id="mGenres"></div>
+      <p class="modal-desc" id="mDesc"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary">▶ Play Full Movie</button>
+        <button class="btn btn-ghost">+ My List</button>
+        <button class="btn btn-ghost">📥 Download</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastIcon">✅</span><span id="toastMsg">Done</span></div>
+
+<script>
+const ALL_MOVIES = [
+  {id:0,title:"Big Buck Bunny",year:"2024",rating:8.5,duration:"1h 45m",image:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Big_buck_bunny_poster_big.jpg/800px-Big_buck_bunny_poster_big.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",desc:"Experience the epic adventure of Big Buck Bunny in stunning 4K. A gentle rabbit faces his biggest challenge yet.",genres:["Animation","Family","Comedy"],cats:["animation","family","comedy"]},
+  {id:1,title:"Oppenheimer",year:"2023",rating:8.4,duration:"3h",image:"https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",desc:"The story of J. Robert Oppenheimer and his role in the development of the atomic bomb.",genres:["Drama","History","Thriller"],cats:["drama","thriller"]},
+  {id:2,title:"Barbie",year:"2023",rating:7.1,duration:"1h 54m",image:"https://image.tmdb.org/t/p/w500/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",desc:"Barbie and Ken discover the joys and perils of living among humans in the real world.",genres:["Comedy","Fantasy"],cats:["comedy","family"]},
+  {id:3,title:"Dune: Part Two",year:"2024",rating:8.6,duration:"2h 46m",image:"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",desc:"Paul Atreides unites with the Fremen while seeking revenge against the conspirators who destroyed his family.",genres:["Sci-Fi","Adventure"],cats:["sci-fi","action"]},
+  {id:4,title:"The Batman",year:"2022",rating:7.8,duration:"2h 56m",image:"https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",desc:"Batman uncovers corruption in Gotham City while facing the Riddler.",genres:["Crime","Mystery","Thriller"],cats:["action","thriller"]},
+  {id:5,title:"Interstellar",year:"2014",rating:8.6,duration:"2h 49m",image:"https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",desc:"Explorers travel through a wormhole in space to ensure humanity's survival.",genres:["Sci-Fi","Drama","Adventure"],cats:["sci-fi","drama"]},
+  {id:6,title:"Avatar: The Way of Water",year:"2022",rating:7.6,duration:"3h 12m",image:"https://image.tmdb.org/t/p/w500/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",desc:"Jake Sully and Neytiri fight to protect their family on the lush world of Pandora.",genres:["Sci-Fi","Action","Adventure"],cats:["action","sci-fi"]},
+  {id:7,title:"Spider-Man: Spider-Verse",year:"2023",rating:8.6,duration:"2h 20m",image:"https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4",desc:"Miles Morales catapults across the Multiverse in a visually stunning animated masterpiece.",genres:["Animation","Action"],cats:["animation","action"]},
+  {id:8,title:"John Wick 4",year:"2023",rating:7.8,duration:"2h 49m",image:"https://image.tmdb.org/t/p/w500/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",desc:"John Wick faces a new enemy with powerful alliances to earn his freedom.",genres:["Action","Thriller","Crime"],cats:["action","thriller"]},
+  {id:9,title:"Top Gun: Maverick",year:"2022",rating:8.3,duration:"2h 11m",image:"https://image.tmdb.org/t/p/w500/62HCnUTziyWcpDaBO2i1DX17ljH.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/VolkswagenGTIReview.mp4",desc:"Maverick leads TOP GUN's elite graduates on a dangerous mission.",genres:["Action","Drama"],cats:["action","drama"]},
+  {id:10,title:"Elemental",year:"2023",rating:7.7,duration:"1h 42m",image:"https://image.tmdb.org/t/p/w500/4Y1WNkd88JXmGfhtWR7dmDAo1T2.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WhatCarCanYouGetForAGrand.mp4",desc:"A fiery young woman and a go-with-the-flow guy discover how much they have in common.",genres:["Animation","Comedy","Romance"],cats:["animation","comedy","family"]},
+  {id:11,title:"Encanto",year:"2021",rating:7.2,duration:"1h 42m",image:"https://image.tmdb.org/t/p/w500/4j0PNHkMr5ax3IA8tjtxcmPU3QT.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",desc:"The magical Madrigal family lives in a charmed Colombian mountain town.",genres:["Animation","Comedy","Family"],cats:["animation","family","comedy"]},
+  {id:12,title:"The Dark Knight",year:"2008",rating:9.0,duration:"2h 32m",image:"https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",desc:"Batman faces the Joker who wreaks havoc and chaos on Gotham City.",genres:["Drama","Action","Thriller"],cats:["action","thriller","drama"]},
+  {id:13,title:"Inception",year:"2010",rating:8.8,duration:"2h 28m",image:"https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",desc:"A thief uses dream-sharing technology to plant an idea in a CEO's mind.",genres:["Action","Sci-Fi","Thriller"],cats:["action","sci-fi","thriller"]},
+  {id:14,title:"Pulp Fiction",year:"1994",rating:8.5,duration:"2h 34m",image:"https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",desc:"Tarantino's masterpiece weaving interconnected tales of LA underworld characters.",genres:["Thriller","Crime","Drama"],cats:["thriller","drama"]},
+  {id:15,title:"Wonka",year:"2023",rating:7.1,duration:"1h 56m",image:"https://image.tmdb.org/t/p/w500/qhb1qOilapbapxWQn9jtRCMwXJF.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",desc:"Young Willy Wonka changes the world one delectable bite at a time.",genres:["Family","Comedy","Fantasy"],cats:["family","comedy"]},
+  {id:16,title:"Puss in Boots: Last Wish",year:"2022",rating:8.3,duration:"1h 42m",image:"https://image.tmdb.org/t/p/w500/kuf6dutpsT0vSVehic3EZIqkOBt.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",desc:"Puss sets out to find the mythical Last Wish after burning through eight of his nine lives.",genres:["Animation","Family","Adventure"],cats:["animation","family","action"]},
+  {id:17,title:"Sintel",year:"2010",rating:8.0,duration:"15m",image:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Sintel_poster.jpg/640px-Sintel_poster.jpg",video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",desc:"A beautiful Blender animated short film about a lonely young woman and a dragon.",genres:["Animation","Fantasy","Drama"],cats:["animation","drama"]},
+];
+
+const ROWS = {
+  'row-trending':[0,1,3,9,12,13],
+  'row-popular':[6,7,8,9,10,15],
+  'row-animated':[0,7,10,11,16,17],
+  'row-toprated':[1,3,5,12,13,14],
+  'row-action':[4,5,6,8,9,13],
+  'row-family':[0,2,10,11,15,16]
+};
+
+function enterApp(name) {
+  document.getElementById('page-login').style.display = 'none';
+  document.getElementById('page-login').classList.remove('active');
+  document.getElementById('site-header').style.display = 'flex';
+  const dn = name.charAt(0).toUpperCase() + name.slice(1);
+  document.getElementById('userName').textContent = dn;
+  document.getElementById('userAvatar').textContent = dn.charAt(0).toUpperCase();
+  nav('home');
+  showToast('👋', 'Welcome to VID SWITCH made by AYUSH!');
+}
+
+function signOut() {
+  document.querySelectorAll('.page').forEach(p => { p.style.display='none'; p.classList.remove('active'); });
+  document.getElementById('site-header').style.display = 'none';
+  const lp = document.getElementById('page-login');
+  lp.style.display = 'flex'; lp.classList.add('active');
+  closeSearch(); closeSearchPage();
+  window.scrollTo(0,0);
+  showToast('👋','Signed out. See you soon!');
+}
+
+function nav(pageKey) {
+  document.querySelectorAll('.page').forEach(p => { p.style.display='none'; p.classList.remove('active'); });
+  const el = document.getElementById('page-'+pageKey);
+  if (!el) return;
+  el.style.display = 'block'; el.classList.add('active');
+  window.scrollTo(0,0);
+  document.querySelectorAll('.header-nav a').forEach(a => a.classList.remove('active'));
+  const nl = document.querySelector(`.header-nav a[onclick*="'${pageKey}'"]`);
+  if (nl) nl.classList.add('active');
+  const footerSlot = el.querySelector('[id^="footer-"]');
+  if (footerSlot && !footerSlot.hasChildNodes()) {
+    const orig = document.getElementById('footer-home');
+    if (orig) footerSlot.innerHTML = orig.innerHTML;
+  }
+  document.getElementById('site-header').classList.toggle('transparent', pageKey === 'home');
+}
+
+function makeCard(m, large=false) {
+  const d = document.createElement('div');
+  d.className = 'movie-card' + (large ? ' large' : '');
+  d.style.backgroundImage = `url(${m.image})`;
+  d.innerHTML = `<div class="qbadge">4K</div><div class="play-icon">▶</div><div class="movie-info"><div class="movie-title">${m.title}</div><div class="movie-meta"><span>⭐${m.rating}</span><span>${m.year}</span><span>${m.duration}</span></div></div>`;
+  d.onclick = () => openModal(m);
+  return d;
+}
+
+function makeGridCard(m) {
+  const d = document.createElement('div');
+  d.className = 'movie-card';
+  d.style.backgroundImage = `url(${m.image})`;
+  d.style.minWidth = 'unset'; d.style.height = '160px';
+  d.innerHTML = `<div class="qbadge">4K</div><div class="play-icon">▶</div><div class="movie-info"><div class="movie-title">${m.title}</div><div class="movie-meta"><span>⭐${m.rating}</span><span>${m.year}</span></div></div>`;
+  d.onclick = () => openModal(m);
+  return d;
+}
+
+function initRows() {
+  Object.entries(ROWS).forEach(([id, ids]) => {
+    const row = document.getElementById(id);
+    if (!row) return;
+    ids.forEach(i => row.appendChild(makeCard(ALL_MOVIES[i], id==='row-trending')));
+  });
+  const newRow = document.getElementById('row-movies-new');
+  if (newRow) [3,1,9,6,7].forEach(i => newRow.appendChild(makeCard(ALL_MOVIES[i])));
+  buildMoviesGrid(ALL_MOVIES);
+  buildInfoCards('tv-cards',[
+    {icon:'🎭',title:'Drama Series',desc:'Award-winning dramas in 4K.'},
+    {icon:'😂',title:'Comedy Shows',desc:'Laugh out loud in HD.'},
+    {icon:'🔍',title:'Crime & Mystery',desc:'Whodunits and detective dramas.'},
+    {icon:'🚀',title:'Sci-Fi & Fantasy',desc:'Otherworldly adventures.'},
+    {icon:'📺',title:'Reality TV',desc:'Competition and lifestyle shows.'},
+    {icon:'🌍',title:'International',desc:'Top-rated international series.'},
+  ]);
+  buildInfoCards('live-cards',[
+    {icon:'📡',title:'News Channels',desc:'24/7 breaking news.'},
+    {icon:'🎬',title:'Movies 24/7',desc:'Non-stop movies.'},
+    {icon:'🏆',title:'Sports Live',desc:'Live matches and events.'},
+    {icon:'🎵',title:'Music TV',desc:'Live festival streams.'},
+    {icon:'👶',title:"Kids TV",desc:"Safe children's programming."},
+    {icon:'🍳',title:'Lifestyle',desc:'Food, travel, wellness.'},
+  ]);
+  buildInfoCards('sport-cards',[
+    {icon:'⚽',title:'Football / Soccer',desc:'Premier League, La Liga and more in 4K.'},
+    {icon:'🏀',title:'Basketball',desc:'NBA, EuroLeague and FIBA.'},
+    {icon:'🎾',title:'Tennis',desc:'Grand Slams and ATP Tour.'},
+    {icon:'🏈',title:'American Football',desc:'NFL in 4K HDR.'},
+    {icon:'🏎️',title:'Motorsport',desc:'Formula 1, MotoGP, NASCAR.'},
+    {icon:'🥊',title:'Combat Sports',desc:'Boxing, MMA, UFC.'},
+  ]);
+  buildBlogCards();
+}
+
+function buildMoviesGrid(movies) {
+  const grid = document.getElementById('grid-all-movies');
+  const noMsg = document.getElementById('noMoviesMsg');
+  const countEl = document.getElementById('moviesCount');
+  if (!grid) return;
+  grid.innerHTML = '';
+  if (movies.length === 0) {
+    noMsg.style.display = 'block';
+    if (countEl) countEl.textContent = '';
+  } else {
+    noMsg.style.display = 'none';
+    if (countEl) countEl.textContent = `${movies.length} movie${movies.length!==1?'s':''}`;
+    movies.forEach(m => grid.appendChild(makeGridCard(m)));
+  }
+}
+
+function buildInfoCards(containerId, items) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  items.forEach(item => {
+    el.innerHTML += `<div class="info-card"><div class="icon">${item.icon}</div><h3>${item.title}</h3><p>${item.desc}</p></div>`;
+  });
+}
+
+function buildBlogCards() {
+  const el = document.getElementById('blog-cards');
+  if (!el) return;
+  const posts = [
+    {icon:'🎬',tag:'ORIGINAL CONTENT',title:'Behind the Scenes: How We Make VID Originals',date:'Feb 14, 2026',author:'Jordan Lee',desc:'An inside look at our award-nominated originals.'},
+    {icon:'🚀',tag:'TECHNOLOGY',title:'How We Stream 4K to 120 Million Homes',date:'Feb 7, 2026',author:'Priya Sharma',desc:'The tech behind ultra-low latency 4K HDR streaming.'},
+    {icon:'🌍',tag:'COMPANY',title:'VID SWITCH Reaches 190+ Countries',date:'Jan 30, 2026',author:'Alex Rivera',desc:"Expansion into 12 new markets."},
+    {icon:'🏆',tag:'SPORTS',title:'The Future of Live Sports Streaming',date:'Jan 20, 2026',author:'Sports Team',desc:'How VID SWITCH Sports is changing live events.'},
+    {icon:'🎨',tag:'DESIGN',title:'Redesigning the VID SWITCH Interface',date:'Jan 12, 2026',author:'Sam Okonkwo',desc:'Our most significant UX overhaul.'},
+    {icon:'💡',tag:'TIPS',title:"10 Hidden Features You Probably Don't Know",date:'Jan 5, 2026',author:'Product Team',desc:'Power user tips for your subscription.'},
+  ];
+  posts.forEach(p => {
+    el.innerHTML += `<div class="blog-card"><div class="blog-thumb">${p.icon}</div><div class="blog-body"><div class="blog-tag">${p.tag}</div><h3>${p.title}</h3><p>${p.desc}</p><div class="blog-meta">By ${p.author} · ${p.date}</div></div></div>`;
+  });
+}
+
+let currentMovieGenre = 'all';
+function setMovieGenre(el, genre) {
+  currentMovieGenre = genre;
+  document.querySelectorAll('#movieGenreFilter .cat-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  filterMoviesGrid();
+}
+function filterMoviesGrid() {
+  const q = (document.getElementById('moviesSearchInput')?.value || '').trim().toLowerCase();
+  let results = ALL_MOVIES;
+  if (currentMovieGenre !== 'all') results = results.filter(m => m.cats.includes(currentMovieGenre));
+  if (q) results = results.filter(m => m.title.toLowerCase().includes(q) || m.genres.some(g => g.toLowerCase().includes(q)) || m.year.includes(q) || m.desc.toLowerCase().includes(q));
+  buildMoviesGrid(results);
+}
+
+let searchOpen = false;
+let activeGenreFilter = 'all';
+
+function toggleSearch() {
+  searchOpen = !searchOpen;
+  const bar = document.getElementById('searchBar');
+  const overlay = document.getElementById('searchOverlay');
+  bar.classList.toggle('open', searchOpen);
+  overlay.classList.toggle('active', searchOpen);
+  if (searchOpen) { setTimeout(() => document.getElementById('searchInput').focus(), 400); renderSearchDropdown(''); }
+  else { closeSearch(); }
+}
+
+function doSearch() { renderSearchDropdown(document.getElementById('searchInput').value.trim()); }
+
+function renderSearchDropdown(q) {
+  const res = document.getElementById('searchResults');
+  const lq = q.toLowerCase();
+  let matches = ALL_MOVIES;
+  if (activeGenreFilter !== 'all') matches = matches.filter(m => m.cats.includes(activeGenreFilter));
+  if (lq) matches = matches.filter(m => m.title.toLowerCase().includes(lq) || m.genres.some(g => g.toLowerCase().includes(lq)) || m.year.includes(lq) || m.desc.toLowerCase().includes(lq));
+  const genreChips = ['all','Action','Animation','Comedy','Drama','Sci-Fi','Thriller','Family']
+    .map(g => `<div class="sr-chip${activeGenreFilter===g||activeGenreFilter===g.toLowerCase()?' active':''}" onclick="setDropdownGenre('${g.toLowerCase()}','${q}')">${g==='all'?'All':g}</div>`).join('');
+  if (!lq && activeGenreFilter === 'all') {
+    const trending = [0,1,3,9,12].map(i => ALL_MOVIES[i]);
+    res.innerHTML = `<div class="sr-header"><span class="sr-label">🔥 Trending</span></div><div class="sr-genre-chips">${genreChips}</div><div class="sr-list">${trending.map(m => searchItemHtml(m)).join('')}</div><div class="sr-footer"><button class="sr-footer-btn" onclick="openSearchPage()">Browse all ${ALL_MOVIES.length} movies →</button></div>`;
+  } else if (matches.length === 0) {
+    res.innerHTML = `<div class="sr-header"><span class="sr-label">Search</span></div><div class="sr-genre-chips">${genreChips}</div><div class="sr-empty"><div class="sr-empty-icon">🔍</div><p>No results for <strong>"${escHtml(q)}"</strong></p></div>`;
+  } else {
+    res.innerHTML = `<div class="sr-header"><span class="sr-label">${lq?'Results':'Browse'}</span><span class="sr-count">${matches.length} found</span></div><div class="sr-genre-chips">${genreChips}</div><div class="sr-list">${matches.slice(0,8).map(m => searchItemHtml(m)).join('')}</div>${matches.length>8?`<div class="sr-footer"><button class="sr-footer-btn" onclick="openSearchPage('${escHtml(q)}')">See all ${matches.length} results →</button></div>`:''}`;
+  }
+  res.classList.add('visible');
+}
+
+function searchItemHtml(m) {
+  return `<div class="search-item" onclick="openModal(ALL_MOVIES[${m.id}]);closeSearch();"><img class="si-thumb" src="${m.image}" alt="${m.title}" onerror="this.style.background='#1a2233'"><div class="si-info"><div class="si-title">${m.title}</div><div class="si-meta"><span class="si-rating">⭐${m.rating}</span><span>${m.year}</span><span class="si-genre">${m.genres[0]}</span></div></div><div class="si-play">▶</div></div>`;
+}
+
+function setDropdownGenre(genre, q) { activeGenreFilter = genre; renderSearchDropdown(q || document.getElementById('searchInput').value); }
+function clearSearch() { document.getElementById('searchInput').value = ''; activeGenreFilter = 'all'; renderSearchDropdown(''); }
+function closeSearch() {
+  document.getElementById('searchResults').classList.remove('visible');
+  document.getElementById('searchBar').classList.remove('open');
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchOverlay').classList.remove('active');
+  activeGenreFilter = 'all'; searchOpen = false;
+}
+
+function openSearchPage(initialQuery) {
+  closeSearch();
+  document.getElementById('searchPage').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  const input = document.getElementById('spInput');
+  if (initialQuery) { input.value = initialQuery; doFullSearch(); }
+  else { input.value = ''; renderSearchPageEmpty(); }
+  setTimeout(() => input.focus(), 100);
+}
+function closeSearchPage() { document.getElementById('searchPage').classList.remove('open'); document.body.style.overflow = 'auto'; }
+
+function doFullSearch() {
+  const q = document.getElementById('spInput').value.trim();
+  document.getElementById('spClearBtn').style.display = q ? 'flex' : 'none';
+  if (!q) { renderSearchPageEmpty(); return; }
+  const lq = q.toLowerCase();
+  const results = ALL_MOVIES.filter(m => m.title.toLowerCase().includes(lq) || m.genres.some(g => g.toLowerCase().includes(lq)) || m.year.includes(lq) || m.desc.toLowerCase().includes(lq));
+  renderSearchPageResults(results, q);
+}
+
+function clearFullSearch() { document.getElementById('spInput').value = ''; document.getElementById('spClearBtn').style.display = 'none'; renderSearchPageEmpty(); document.getElementById('spInput').focus(); }
+
+function renderSearchPageEmpty() {
+  const chips = ['Action','Animation','Sci-Fi','Comedy','Drama','Thriller','Family','2024','2023','2022'].map(t => `<div class="trending-chip" onclick="document.getElementById('spInput').value='${t}';document.getElementById('spClearBtn').style.display='flex';doFullSearch();">${t}</div>`).join('');
+  document.getElementById('spBody').innerHTML = `<div class="trending-chips"><h4>Popular Searches</h4><div class="trending-chips-row">${chips}</div></div><div class="sp-results-label">All Movies <strong style="color:#fff;">(${ALL_MOVIES.length})</strong></div><div class="sp-grid">${ALL_MOVIES.map(m => spCardHtml(m)).join('')}</div>`;
+}
+
+function renderSearchPageResults(movies, q) {
+  document.getElementById('spBody').innerHTML = `<div class="sp-results-label">${movies.length>0?`Found <strong>${movies.length} movie${movies.length!==1?'s':''}</strong> for "<strong>${escHtml(q)}</strong>"`:`No results for "<strong>${escHtml(q)}</strong>"`}</div>${movies.length>0?`<div class="sp-grid">${movies.map(m=>spCardHtml(m)).join('')}</div>`:`<div style="text-align:center;padding:60px 0;"><div style="font-size:52px;margin-bottom:16px;opacity:.4;">🎬</div><p style="color:var(--muted);font-size:16px;">No movies found</p></div>`}`;
+}
+
+function spCardHtml(m) {
+  return `<div class="sp-card" onclick="closeSearchPage();openModal(ALL_MOVIES[${m.id}]);"><div class="sp-thumb"><img src="${m.image}" alt="${m.title}" onerror="this.style.background='#1a2233'"><div class="sp-badge">4K</div><div class="sp-play-overlay">▶</div></div><div class="sp-info"><div class="sp-title">${m.title}</div><div class="sp-meta"><span class="rt">⭐${m.rating}</span><span>${m.year}</span><span>${m.genres[0]}</span></div></div></div>`;
+}
+
+function openModal(m) {
+  document.getElementById('mTitle').textContent = m.title;
+  document.getElementById('mMeta').innerHTML = `<span>⭐${m.rating}/10</span><span>${m.year}</span><span>${m.duration}</span><span class="qchip">4K UHD</span>`;
+  document.getElementById('mGenres').innerHTML = m.genres.map(g => `<span class="genre-tag">${g}</span>`).join('');
+  document.getElementById('mDesc').textContent = m.desc;
+  const vid = document.getElementById('modalVid');
+  vid.querySelector('source').src = m.video; vid.load();
+  document.getElementById('modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+  const vid = document.getElementById('modalVid');
+  vid.pause(); vid.currentTime = 0;
+  document.body.style.overflow = 'auto';
+}
+
+function toggleMute() { const v=document.getElementById('heroVid'),b=document.getElementById('muteBtn'); v.muted=!v.muted; b.textContent=v.muted?'🔇':'🔊'; }
+function filterCat(el,cat) { document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('active')); el.classList.add('active'); }
+function toggleFaq(el) { el.parentElement.classList.toggle('open'); }
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function showToast(icon, msg) {
+  const t=document.getElementById('toast');
+  document.getElementById('toastIcon').textContent=icon;
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+window.addEventListener('scroll',()=>{
+  const h=document.getElementById('site-header');
+  if(!h||h.style.display==='none')return;
+  const isHome=document.getElementById('page-home').classList.contains('active');
+  if(isHome){h.classList.toggle('transparent',window.scrollY<80);}
+  else{h.classList.remove('transparent');}
+});
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeSearch();closeSearchPage();}});
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+
+(function(){
+  const sparksContainer=document.getElementById('introSparks');
+  const sparkColors=['#00b4d8','#0077ff','#fff','#00e5ff'];
+  for(let i=0;i<18;i++){
+    const s=document.createElement('div');
+    s.className='spark';
+    const angle=(i/18)*360;
+    const dist=80+Math.random()*180;
+    const tx=Math.cos(angle*Math.PI/180)*dist;
+    const ty=Math.sin(angle*Math.PI/180)*dist;
+    const delay=0.35+Math.random()*0.3;
+    const dur=0.6+Math.random()*0.5;
+    s.style.cssText=`background:${sparkColors[Math.floor(Math.random()*sparkColors.length)]};width:${2+Math.random()*3}px;height:${2+Math.random()*3}px;box-shadow:0 0 6px currentColor;animation:spark${i} ${dur}s ease ${delay}s forwards;`;
+    const style=document.createElement('style');
+    style.textContent=`@keyframes spark${i}{0%{opacity:0;transform:translate(0,0) scale(0);}20%{opacity:1;transform:translate(${tx*0.3}px,${ty*0.3}px) scale(1.5);}100%{opacity:0;transform:translate(${tx}px,${ty}px) scale(0.3);}}`;
+    document.head.appendChild(style);
+    sparksContainer.appendChild(s);
+  }
+  let introDone=false;
+  const introTimer=setTimeout(()=>dismissIntro(),4200);
+  window.skipIntro=function(){if(introDone)return;clearTimeout(introTimer);dismissIntro();};
+  function dismissIntro(){if(introDone)return;introDone=true;const screen=document.getElementById('intro-screen');screen.classList.add('outro');setTimeout(()=>{screen.style.display='none';},700);}
+})();
+
+window.addEventListener('DOMContentLoaded',()=>{initRows();});
+</script>
+</body>
+</html>
